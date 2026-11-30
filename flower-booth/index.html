@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flower Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&family=Caveat:wght@600&display=swap">
+<style>
+/* VOICE: warm market stall, fresh and friendly, not salesy.
+   IDEA: a florist's bucket row, each bunch wearing a kraft-paper price tag on a string.
+   PICTURE: the gallery of the grower's own photos is the picture, right under a modest header.
+   COLOUR and TYPE: deep leaf green band, white ground, petal pink accent, kraft tags; Young Serif titles, Figtree body, Caveat handwriting on tags.
+   LAYOUT: full-width green header with booth name and filter, then a responsive photo grid; owner tools sit in a slim bar above the grid. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111a14);--ink:light-dark(#18231c,#eef3ee);--soft:light-dark(#5b6b60,#a9b8ad);
+ --leaf:light-dark(#1d3a2a,#14281d);--leafInk:#f3f7f2;--pink:light-dark(#d23a6e,#f06a97);
+ --kraft:light-dark(#dcc095,#b99a6c);--kraftInk:#3b2a14;--card:light-dark(#f6f3ef,#1a251e);--line:light-dark(#e4ded6,#2a372e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--leaf);color:var(--leafInk);padding-bottom:28px}
+h1{font:400 clamp(32px,5vw,52px)/1.05 "Young Serif",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0;opacity:.85;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters{margin-top:22px}
+.chip{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:var(--leafInk);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--leafInk);color:var(--leaf);border-color:var(--leafInk)}
+.count{font-size:14px;opacity:.75;margin-left:4px}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.tools{display:none;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.tools.on{display:block}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.danger{color:var(--pink)}
+.hint{font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:clamp(16px,2.4vw,28px)}
+.card{position:relative;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.edit{cursor:pointer}
+.ph{position:relative;aspect-ratio:4/5;background:var(--line)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card.sold .ph img{filter:grayscale(.85) brightness(.9)}
+.tag{position:absolute;right:14px;top:-6px;background:var(--kraft);color:var(--kraftInk);font:600 26px/1 Caveat,cursive;padding:30px 14px 10px;border-radius:0 0 8px 8px;box-shadow:0 4px 10px rgba(0,0,0,.18);white-space:nowrap;transform:rotate(3deg)}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--card);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.badge{position:absolute;left:12px;bottom:12px;font-weight:600;font-size:14px;padding:5px 12px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.badge.low{background:var(--pink);color:#fff}
+.meta{padding:14px 16px 18px}
+.meta h3{font:400 22px/1.2 "Young Serif",Georgia,serif;margin:0}
+.meta p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.empty{padding:56px 20px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:16px}
+.empty svg{width:96px;height:96px;display:block;margin:0 auto 12px}
+.note{margin:0 0 18px;padding:12px 16px;border-radius:10px;background:var(--card);color:var(--soft);font-size:15px;display:none}
+.note.on{display:block}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,14,.55)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h2{font:400 26px/1.1 "Young Serif",Georgia,serif;margin:0}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input[type=text],textarea,select{font:16px Figtree,sans-serif;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.prev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;flex:1 1 auto;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;padding:0 12px}
+.seg button[aria-pressed=true]{border-color:var(--pink);background:var(--pink);color:#fff}
+.spread{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:10px 16px 40px}
+@media (prefers-reduced-motion:no-preference){.card{animation:rise .4s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+@media(max-width:600px){.tag{font-size:22px;padding:26px 11px 8px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1 id="boothName">Fresh flowers at the booth</h1>
+  <p class="sub" id="boothLine">Here's what's in the buckets today. Come say hi!</p>
+  <div class="row filters" role="group" aria-label="Show">
+   <button class="chip" id="fAll" aria-pressed="true">Everything</button>
+   <button class="chip" id="fAvail" aria-pressed="false">Available now</button>
+   <span class="count" id="count"></span>
+  </div>
+ </div>
+</header>
+
+<div class="tools" id="tools">
+ <div class="wrap row spread">
+  <div class="row">
+   <button class="btn primary" id="addBtn">+ Add flower photos</button>
+   <button class="btn" id="boothBtn">Edit booth details</button>
+  </div>
+  <span class="hint">Only you see these buttons. Tap any flower to change its price or mark it sold out.</span>
+ </div>
+ <input type="file" id="file" accept="image/*" multiple hidden>
+</div>
+
+<main class="band">
+ <div class="wrap">
+  <p class="note" id="note"></p>
+  <div class="grid" id="grid"></div>
+ </div>
+</main>
+<footer>Prices and stock change through the day. Ask at the booth if you don't see what you're after.</footer>
+
+<dialog id="dlg">
+ <form class="dlg" id="form" method="dialog">
+  <h2 id="dlgTitle">Edit flower</h2>
+  <img class="prev" id="prev" alt="">
+  <label>Name<input type="text" id="fName" maxlength="60" placeholder="e.g. Garden roses"></label>
+  <label>Price<input type="text" id="fPrice" maxlength="24" placeholder="e.g. $12 a bunch"></label>
+  <label>Note (optional)<textarea id="fNote" maxlength="200" placeholder="Colours, stem count, vase life…"></textarea></label>
+  <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Stock</div>
+   <div class="seg" id="seg">
+    <button type="button" data-s="available">Available</button>
+    <button type="button" data-s="low">Few left</button>
+    <button type="button" data-s="sold">Sold out</button>
+   </div></div>
+  <div class="spread">
+   <div class="row"><button type="button" class="btn danger" id="delBtn">Remove</button>
+   <button type="button" class="btn" id="photoBtn">Replace photo</button></div>
+   <div class="row"><button type="button" class="btn" id="cancelBtn">Cancel</button>
+   <button type="submit" class="btn primary" id="saveBtn">Save</button></div>
+  </div>
+ </form>
+ <input type="file" id="file1" accept="image/*" hidden>
+</dialog>
+
+<dialog id="bdlg">
+ <form class="dlg" id="bform" method="dialog">
+  <h2>Booth details</h2>
+  <label>Booth name<input type="text" id="bName" maxlength="70"></label>
+  <label>Where and when<textarea id="bLine" maxlength="200" placeholder="e.g. Stall 14, Saturday market, 8am–1pm"></textarea></label>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="bCancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+ </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rank={available:0,low:1,sold:2};
+let db=null,assets=null,editor=false,flowers=[],filter='all',editing=null,editStatus='available',loaded=false;
+
+const flowerSvg='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 58v34" stroke="#3f7a52" stroke-width="4"/><path d="M50 78c-10-2-16-9-18-16 9 0 16 5 18 16z" fill="#3f7a52"/>'+
+ [0,72,144,216,288].map(a=>`<ellipse cx="50" cy="28" rx="11" ry="17" fill="#f06a97" opacity=".85" transform="rotate(${a} 50 42)"/>`).join('')+'<circle cx="50" cy="42" r="8" fill="#f2c14e"/></svg>';
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function note(t){const n=$('note');n.textContent=t||'';n.classList.toggle('on',!!t)}
+
+function render(){
+ const list=flowers.slice().sort((a,b)=>(rank[a.status]??0)-(rank[b.status]??0)||(b.created||0)-(a.created||0))
+  .filter(f=>filter==='all'||f.status!=='sold');
+ const avail=flowers.filter(f=>f.status!=='sold').length;
+ $('count').textContent=flowers.length?`${avail} of ${flowers.length} available`:'';
+ const g=$('grid');
+ if(!loaded){g.innerHTML='';return}
+ if(!list.length){
+  g.innerHTML=`<div class="empty" style="grid-column:1/-1">${flowerSvg}${editor?(flowers.length?'Everything is sold out. Nice work!':'No flowers yet. Tap <b>Add flower photos</b> to upload your first bunch.'):(flowers.length?'Everything has sold out for now. Check back soon!':'Nothing listed yet. Check back soon!')}</div>`;return}
+ g.innerHTML=list.map(f=>{
+  const st=f.status||'available';
+  const badge=st==='sold'?'<span class="badge">Sold out</span>':st==='low'?'<span class="badge low">Few left</span>':'';
+  return `<article class="card ${st==='sold'?'sold':''} ${editor?'edit':''}" data-id="${esc(f.id)}" ${editor?'tabindex="0" role="button"':''}>
+   <div class="ph">${f.asset?`<img src="/_blob/${encodeURIComponent(f.asset)}" alt="${esc(f.name||'Flower')}" loading="lazy">`:''}${f.price?`<span class="tag">${esc(f.price)}</span>`:''}${badge}</div>
+   <div class="meta"><h3>${esc(f.name||(editor?'Untitled (tap to name)':'Fresh flowers'))}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}</div></article>`}).join('');
+}
+
+function setFilter(f){filter=f;$('fAll').setAttribute('aria-pressed',f==='all');$('fAvail').setAttribute('aria-pressed',f!=='all');render()}
+$('fAll').onclick=()=>setFilter('all');$('fAvail').onclick=()=>setFilter('avail');
+
+async function shrink(file){
+ try{
+  const bmp=await createImageBitmap(file);const max=1600,s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file;
+ }catch(e){return file}
+}
+
+$('addBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';if(!files.length)return;
+ let n=0;
+ for(const f of files){
+  toast(`Uploading ${++n} of ${files.length}…`);
+  try{
+   const up=await assets.upload(await shrink(f));
+   const name=f.name.replace(/\.[^.]+$/,'').replace(/^(IMG|DSC|PXL|image)[_-]?\d*.*$/i,'').replace(/[_-]+/g,' ').trim();
+   await db.collection('flowers').add({name,price:'',note:'',status:'available',asset:up.id,created:Date.now()});
+  }catch(err){toast(err?.code==='quota_exceeded'?'Storage is full. Remove some old flowers first.':'One photo could not upload. Try again.');console.error(err);return}
+ }
+ toast(files.length>1?`${files.length} photos added. Tap each to add a name and price.`:'Photo added. Tap it to add a name and price.');
+};
+
+function setSeg(s){editStatus=s;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===s)}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b)setSeg(b.dataset.s)};
+
+function openEdit(id){
+ const f=flowers.find(x=>x.id===id);if(!f)return;editing=f;
+ $('fName').value=f.name||'';$('fPrice').value=f.price||'';$('fNote').value=f.note||'';
+ $('prev').src=f.asset?'/_blob/'+encodeURIComponent(f.asset):'';$('prev').hidden=!f.asset;
+ setSeg(f.status||'available');$('dlg').showModal();
+}
+$('grid').onclick=e=>{if(!editor)return;const c=e.target.closest('.card');if(c)openEdit(c.dataset.id)};
+$('grid').onkeydown=e=>{if(!editor||(e.key!=='Enter'&&e.key!==' '))return;const c=e.target.closest('.card');if(c){e.preventDefault();openEdit(c.dataset.id)}};
+$('cancelBtn').onclick=()=>$('dlg').close();
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!editing)return;
+ const body={name:$('fName').value.trim(),price:$('fPrice').value.trim(),note:$('fNote').value.trim(),status:editStatus};
+ $('dlg').close();
+ try{await db.collection('flowers').doc(editing.id).update(body);toast('Saved')}catch(err){toast('Could not save. Try again.');console.error(err)}
+};
+$('delBtn').onclick=async()=>{
+ const btn=$('delBtn');
+ if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Tap again to remove';setTimeout(()=>{btn.dataset.sure='';btn.textContent='Remove'},3000);return}
+ btn.dataset.sure='';btn.textContent='Remove';const f=editing;$('dlg').close();
+ try{await db.collection('flowers').doc(f.id).delete();if(f.asset)assets.delete(f.asset).catch(()=>{});toast('Removed')}catch(err){toast('Could not remove. Try again.')}
+};
+$('photoBtn').onclick=()=>$('file1').click();
+$('file1').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file||!editing)return;const f=editing,old=f.asset;
+ toast('Uploading new photo…');
+ try{const up=await assets.upload(await shrink(file));await db.collection('flowers').doc(f.id).update({asset:up.id});
+  $('prev').src='/_blob/'+encodeURIComponent(up.id);$('prev').hidden=false;if(old)assets.delete(old).catch(()=>{});toast('Photo replaced')}
+ catch(err){toast('Could not upload that photo.')}
+};
+
+$('boothBtn').onclick=()=>{$('bName').value=$('boothName').textContent;$('bLine').value=$('boothLine').textContent;$('bdlg').showModal()};
+$('bCancel').onclick=()=>$('bdlg').close();
+$('bform').onsubmit=async e=>{
+ e.preventDefault();$('bdlg').close();
+ try{await db.doc('booth/info').set({name:$('bName').value.trim(),line:$('bLine').value.trim()});toast('Booth details saved')}catch(err){toast('Could not save. Try again.')}
+};
+
+render();
+(async()=>{
+ const [d,u,a]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
+ db=d;assets=a;
+ if(!db){loaded=true;note('Sign in to Claude to see what\'s in the buckets today.');render();return}
+ editor=!!assets&&((await u?.canEdit())??false);
+ $('tools').classList.toggle('on',editor);
+ const timer=setTimeout(()=>note('Still loading the flowers… your connection may be slow.'),10000);
+ db.doc('booth/info').onSnapshot(s=>{const v=s.exists?s.data():null;if(v?.name)$('boothName').textContent=v.name;if(v?.line)$('boothLine').textContent=v.line});
+ db.collection('flowers').onSnapshot(s=>{
+  flowers=s.docs.map(x=>({id:x.id,...x.data()}));
+  if(!s.metadata.fromCache){clearTimeout(timer);note('')}
+  loaded=true;render();
+ },err=>{clearTimeout(timer);loaded=true;note('The flower list can\'t be reached right now.');render()});
+})();
+}
+</script>
+</body>
+</html>
